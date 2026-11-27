@@ -42,7 +42,7 @@ research_search
 | Brave | GET request, freshness bounds, raw `web.results` mapping | Brave Search API |
 | Perplexity | Search-only POST, date-window hint, raw `results` mapping | Perplexity Search API |
 | Grok | Native X command, exact-query/one-call stream audit, date filtering, `posts` mapping | Authenticated `grok` executable |
-| AGY | Flash selection, exact-query/one-call stream audit, Google citation handling, `sources` mapping | Authenticated `agy` executable |
+| AGY | Neon Medium by default (Flash available via scout CLI), exact-query/one-call stream audit, Google citation handling, `sources` mapping | Authenticated `agy` executable |
 
 Each unit declares identity, transport, date semantics, evidence kind, raw JSON
 pointer, command construction and record/field projection. `src/search.ts` owns

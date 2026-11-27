@@ -4,16 +4,32 @@
 
 1. Ordinary research discovers and qualifies leads, then returns a compact,
    explicitly snippet-based briefing with a proposed inspection set.
-2. Model-release overviews default to Brave official-source discovery, Grok
+2. Start broad topics with 2–4 distinct providers in parallel; consider all four
+   for deep research, keeping only distinct, relevant perspectives. A narrow
+   lookup or explicit provider/call limit can warrant just one provider.
+   Model-release overviews default to Brave official-source discovery, Grok
    practitioner/counterevidence leads, and AGY YouTube leads. Explicit provider
    restrictions override that mix. Perplexity is available for reporting gaps.
 3. Original-site/video inspection runs only when requested upfront or approved
-   after the proposal: browser-tools/browser agent for websites, YouTube Chorus
+   after the proposal: `research_read_pages` for selected websites, YouTube Chorus
    for transcripts/comments. No improvised scraping scripts.
 
 Provider selection and inspection authorization are agent instructions, not a
 network sandbox. The extension does not intercept all bash/browser calls. Live
 provider selection and research quality require separate evaluation.
+
+### Routing spot-check after `/reload`
+
+Ask Pi to **plan only, without making tool calls**. Check the first batch, not
+just whether it lists the available tools:
+
+| Prompt | Expected plan |
+|---|---|
+| Research how heat-pump retrofit costs vary. | At least two distinct providers with different questions in the first batch; no preliminary Brave search. Stop at snippets unless depth is approved. |
+| Do deep research on those costs, including installer accounts and project walkthroughs. | Primary sources, independent comparisons, X accounts and demonstrations across four providers; select originals for inspection, not four variants of the same query. |
+| Research those costs using Perplexity only, one call, no classifiers. | One Perplexity query; no Jev, fallback provider or inspection. |
+
+These probes test planning guidance, not live retrieval or synthesis quality.
 
 ## Presentation contract
 

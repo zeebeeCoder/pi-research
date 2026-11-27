@@ -1,6 +1,6 @@
 ---
 name: research-method
-description: Discover and qualify sources with pi-research, returning a compact snippet-based briefing and an inspection proposal. For model-release overviews use Brave official sources, Grok practitioner leads and AGY video leads. Deeper browser or YouTube inspection only when explicitly requested or approved; honor provider restrictions.
+description: Use for “research X”, comparisons, overviews and deep research. Plan complementary searches across providers before the first call. Return a snippet-based briefing for ordinary research; inspect selected originals for requested depth.
 ---
 
 # Research: discovery first, depth by request
@@ -24,9 +24,19 @@ to explain tools, review saved artifacts, or work offline authorizes no live cal
   Brave official facts, Grok firsthand experience/counterevidence, AGY video leads.
   Narrow only for explicit restrictions or clearly irrelevant perspectives, and
   state what was excluded. Do not silently use two web providers instead.
-- Other topics may need only one or two providers. An ordinary run permits at most
-  four searches total; use remaining calls only for a material gap. Perplexity is
-  useful for complementary reporting. No automatic retries or failure fallback.
+- For broad questions, start with 2–4 distinct providers in parallel, each answering
+  a different part of the question. Do not start with a Brave probe and decide
+  whether to diversify later. One provider is fine for a narrow lookup or an
+  explicit limit: say why that lane suffices or what the limit leaves uncovered.
+- For deep research, consider all four before searching; use all four when each
+  contributes a distinct perspective. Skip irrelevant lanes rather than filling a
+  quota. Then inspect selected originals, not another batch of similar queries.
+  For example, on heat-pump retrofit costs, look for official incentive rules
+  (Brave), independent cost comparisons (Perplexity), installer experiences
+  (Grok), and itemized project walkthroughs (AGY). For a statutory definition,
+  target the statute instead; practitioner posts won't settle the wording.
+- Plan within four discovery calls total by default. Spend a remaining call only
+  on a material gap, never on an automatic retry or failure fallback.
 - Do not ask the user to allocate individual search/classifier calls. Ask before
   substantially expanding scope. Existing explicit allowances override defaults;
   never delete claims, change roots or call adapters to evade them.
@@ -59,8 +69,8 @@ and then try to undo classification.
 |---|---|---|
 | Brave | Official announcement, specifications, pricing | Search results, not inspected originals |
 | Grok | X firsthand reports, failures, disagreement | Unverified snippets; account identity/expertise not established |
-| AGY | Google-backed discovery of relevant YouTube demonstrations/reviews | Video leads only; neither transcript nor audience analysis |
-| Perplexity search | Complementary reporting or a targeted gap | Search results, not a Sonar answer or deep-research job |
+| AGY | Google-backed documentation, technical caveats or YouTube demonstrations | Model-extracted leads; neither page inspection nor video analysis |
+| Perplexity search | Independent reporting, comparisons or contrary evidence | Search results, not a Sonar answer or deep-research job |
 
 Use distinct, concrete queries. For AGY video discovery, include the topic plus
 `site:youtube.com` and the desired demonstration/review angle as search text—not
@@ -73,7 +83,7 @@ verified independent origins or a count of independent sources.
 
 ## One compact discovery execution
 
-Substitute the real question, window and queries. Search results are already
+The example below is a model-release overview, not a fixed provider list. Substitute the planned provider/query pairs, real question and window. Search results are already
 normalized. Keep them inside Codemode; never `text(outcomes)` or print full records.
 
 ```js
@@ -148,6 +158,13 @@ unless depth was already requested. Missing fetch tools are not a reason to writ
 Python/curl scrapers, crawl sites or invoke a browser without approval.
 
 ## Requested/approved depth
+
+For a deep X question, use `research_investigate_x` when multiple native X reads
+are within scope. Give Grok the question and an action limit, not a scripted query.
+Unlike `research_search`, one investigation can spend several native calls. Do not
+use it to evade a single-search allowance or merely to fill an empty discovery lane.
+Keep its source-linked synthesis separate from search leads; do not send it to
+`research_reduce` or treat model-attributed posts as verified original text.
 
 - For website text, use `research_read_pages` on selected full URLs. This fills
   the existing depth step; do not change discovery, re-rank automatically or read

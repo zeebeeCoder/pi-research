@@ -7,6 +7,7 @@ import { reduce } from "../src/reduce.ts";
 import { compactReduction, getSources } from "../src/briefing.ts";
 import { readPages } from "../src/pages.ts";
 import { routeResults, routingLimit } from "../src/results.ts";
+import { registerXInvestigation } from "./x-investigation.ts";
 import { registerMarketTool } from "../src/market/tool.ts";
 
 const nullableString = Type.Union([Type.String(), Type.Null()]);
@@ -23,7 +24,7 @@ const researchSearch = defineTool({
   label: "Research search",
   description: "One paid/live search via a package-owned source-provider unit. Select brave/perplexity for web search results, grok for X commentary leads, agy for Google-backed model-extracted leads. Returns kind: leads, fixed by this operation. No synthesis, page reading, deep research, retries or fallback. All sources remain unverified. Dates are provider-specific hints/filters, not verified dates. Returns structured results and durable artifact paths; inspect status AND providerMeta.integrationDiagnostics even in codemode. Completion is not warning-free native schema compliance; failed calls can still incur reported cost. Use within an authorized research workflow and honor any explicit live allowance.",
   promptSnippet: "Discover structured source leads with a selected search provider",
-  promptGuidelines: ["Use research_search in Codemode for authorized discovery; pass its leads outcomes to research_reduce without printing raw outcomes. For mixed acquisition outcomes, use research_route and send only leads to research_reduce; keep evidence and rejections visible separately. For model-release overviews default to Brave official sources, Grok firsthand X leads, and AGY YouTube leads; honor provider restrictions. Ordinary research ends with a snippet-based briefing. Website/browser/video inspection needs an explicit depth request or approval; do not improvise scraping scripts."],
+  promptGuidelines: ["Use research_search in Codemode for authorized discovery; pass its leads outcomes to research_reduce without printing raw outcomes. For mixed acquisition outcomes, use research_route and send only leads to research_reduce; keep evidence and rejections visible separately. For broad research_search requests start with 2–4 distinct providers in parallel, not a Brave probe. For deep research consider all four: Brave for primary sources, Perplexity for independent reporting, Grok for firsthand X leads, AGY for technical docs or demonstrations. Use all applicable lanes with distinct queries, then inspect selected originals for requested depth. Model releases normally include Brave, Grok and AGY YouTube leads. Narrow lookups can use one provider; explicit limits and provider restrictions win. Ordinary research ends with a snippet-based briefing. Website/browser/video inspection needs an explicit depth request or approval; do not improvise scraping scripts."],
   namespace: { name: "research", description: "Source discovery and static-template qualification." },
   parameters: Type.Object({
     provider: providerSchema,
@@ -216,4 +217,5 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool(researchReview);
   pi.registerTool(researchReadPages(pi));
   registerMarketTool(pi);
+  registerXInvestigation(pi);
 }

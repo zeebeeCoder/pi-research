@@ -12,11 +12,12 @@ const MAX_STREAM = 2 * 1024 * 1024;
 const GOOGLE_HOST = 'vertexaisearch.cloud.google.com';
 const GOOGLE_PATH = '/grounding-api-redirect/';
 export const HELP = `Usage: agy-search [search] "query" [options]
-Flash-only source scout: one native web search, short snippets and links.
+Gemini source scout: one native web search, short snippets and links.
 
   -n, --limit N          Maximum sources: 1–10 (default 5)
   --youtube              Add site:youtube.com; discovery only, not video access
-  --effort low|medium|high  Select matching Gemini 3.8 Flash variant (default low)
+  --family neon|flash     Gemini 4 Neon (default) or Gemini 3.8 Flash
+  --effort low|medium|high  Select matching effort variant (default medium)
   --timeout SECONDS     Whole-run deadline: 1–120 (default 45)
   --no-resolve           Skip Google citation HEAD resolution
   -j, --json             Compact JSON instead of a short source list
@@ -27,7 +28,7 @@ Examples:
   agy-search "Gemini CLI headless walkthrough" --youtube
   agy-search "Poland Ukraine NATO after:2026-10-14" --effort medium --json
 
-Requires Node >=20.3 and an authenticated agy CLI. Never falls back from Flash.
+Requires Node >=20.3 and an authenticated agy CLI. No automatic model fallback.
 Artifacts: $AGY_SEARCH_STATE_DIR or $XDG_STATE_HOME/agy-search
 (default ~/.local/state/agy-search). AGY_SEARCH_BIN overrides the executable.
 `;
@@ -41,10 +42,10 @@ function compact(value) {
 function shorten(value, length) { return Array.from(compact(value)).slice(0, length).join(''); }
 
 export function parseArgs(argv) {
-  const options = { limit: 5, effort: 'low', timeout: 45, youtube: false, resolve: true, json: false };
+  const options = { limit: 5, family: 'neon', effort: 'medium', timeout: 45, youtube: false, resolve: true, json: false };
   const args = [...argv], query = [];
   if (args[0] === 'search') args.shift();
-  const valued = { '-n': 'limit', '--limit': 'limit', '--effort': 'effort', '--timeout': 'timeout' };
+  const valued = { '-n': 'limit', '--limit': 'limit', '--family': 'family', '--effort': 'effort', '--timeout': 'timeout' };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--') { query.push(...args.slice(i + 1)); break; }
@@ -61,6 +62,7 @@ export function parseArgs(argv) {
   }
   options.query = query.join(' ').trim();
   if (!options.query || options.query.length > 2000) throw new ScoutError('Supply a query of 1–2000 characters. Use --help.', 64);
+  if (!['neon', 'flash'].includes(options.family)) throw new ScoutError('family must be neon or flash.', 64);
   if (!['low', 'medium', 'high'].includes(options.effort)) throw new ScoutError('effort must be low, medium or high.', 64);
   for (const [key, max] of [['limit', 10], ['timeout', 120]]) {
     if (!/^\d+$/.test(String(options[key])) || Number(options[key]) < 1 || Number(options[key]) > max) throw new ScoutError(`${key} must be an integer from 1 to ${max}.`, 64);
@@ -68,7 +70,7 @@ export function parseArgs(argv) {
   }
   return options;
 }
-export function modelFor(options) { return `gemini-3.8-flash-${options.effort}`; }
+export function modelFor(options) { return `${options.family === 'flash' ? 'gemini-3.8-flash' : 'gemini-4-neon'}-${options.effort}`; }
 export function effectiveQuery(options) { return options.youtube ? `site:youtube.com ${options.query}` : options.query; }
 
 export function buildCommand(options) {
@@ -84,7 +86,7 @@ export class StreamAudit {
   constructor(options) { this.options = options; this.init = null; this.calls = new Map(); this.result = null; }
   accept(event) {
     if (event.event === 'init') {
-      if (event.init?.model !== modelFor(this.options)) throw new ScoutError('Unexpected model: refusing a fallback from the requested Flash variant.');
+      if (event.init?.model !== modelFor(this.options)) throw new ScoutError('Unexpected model: refusing a fallback from the requested model variant.');
       this.init = event.init;
     }
     if (event.event === 'step_update' && event.step_update?.step_type === 'tool') {
@@ -109,7 +111,7 @@ export class StreamAudit {
     if (event.event === 'error') throw new ScoutError('agy reported an error.');
   }
   finish() {
-    if (!this.init || !this.result || this.result.status !== 'SUCCESS') throw new ScoutError('Missing successful final result or confirmed Flash model.');
+    if (!this.init || !this.result || this.result.status !== 'SUCCESS') throw new ScoutError('Missing successful final result or confirmed requested model.');
     if (this.calls.size !== 1 || ![...this.calls.values()][0].completed) throw new ScoutError('Expected exactly one completed native search; refusing ungrounded output.');
     let payload;
     try {
@@ -256,7 +258,7 @@ export function formatText(result) {
   const lines = result.sources.map((source, i) => `${i + 1}. ${source.title} | ${source.snippet}${source.truncated ? '…' : ''}\n   ${source.url}`);
   if (!lines.length) lines.push('No matching sources returned.');
   if (result.meta.note) lines.push(`Note: ${result.meta.note}`);
-  lines.push(`${result.sources.length} leads | 1 search | Flash ${result.meta.effort} | ${result.meta.elapsed_seconds}s | unverified search summaries${result.meta.omitted ? ` | ${result.meta.omitted} omitted` : ''}`);
+  lines.push(`${result.sources.length} leads | 1 search | ${result.meta.model} | ${result.meta.elapsed_seconds}s | unverified search summaries${result.meta.omitted ? ` | ${result.meta.omitted} omitted` : ''}`);
   lines.push(`Trace: ${result.meta.trace_dir}`);
   return lines.join('\n') + '\n';
 }

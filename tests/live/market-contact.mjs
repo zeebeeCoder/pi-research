@@ -46,8 +46,8 @@ try {
  const market=tools.find(t=>t.name==='market_research'),route=tools.find(t=>t.name==='research_route');
  assert.ok(market);assert.ok(route);
  assert.equal(loaded.extensions.length,1,'Only the research extension is loaded');
- assert.deepEqual(tools.map(t=>t.name).sort(),['market_research','research_search','research_route','research_reduce','research_sources','research_prepare','research_review','research_read_pages'].sort());
- assert.equal(new Set(tools.map(t=>t.name)).size,8);
+ assert.deepEqual(tools.map(t=>t.name).sort(),['market_research','research_search','research_route','research_reduce','research_sources','research_prepare','research_review','research_read_pages','research_investigate_x'].sort());
+ assert.equal(new Set(tools.map(t=>t.name)).size,tools.length);
  assert.equal(market.namespace.name,'research');
  assert.equal(market.outputSchema.properties.kind.const,'evidence');
  const read=sdk.createReadTool(packageRoot);

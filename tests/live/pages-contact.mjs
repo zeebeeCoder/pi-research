@@ -41,7 +41,7 @@ process.exitCode=1;
   const loaded = await loadExtensions([join(repo, "extensions/research.ts")], cwd);
   assert.deepEqual(loaded.errors, []);
   const tools = loaded.extensions.flatMap(e => [...e.tools.values()].map(t => t.definition));
-  assert.deepEqual(tools.map(t => t.name).sort(), ["research_search", "research_route", "research_reduce", "research_sources", "research_prepare", "research_review", "research_read_pages", "market_research"].sort());
+  assert.deepEqual(tools.map(t => t.name).sort(), ["research_search", "research_route", "research_reduce", "research_sources", "research_prepare", "research_review", "research_read_pages", "market_research", "research_investigate_x"].sort());
   const tool = tools.find(t => t.name === "research_read_pages");
   const ctx = { cwd, modelRegistry: new Proxy({}, { get() { throw Error("No classifier/model access allowed in this contact"); } }) };
   let classifierStubs = 0, leadOutcome, discoveryCtx;

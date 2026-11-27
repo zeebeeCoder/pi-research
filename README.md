@@ -74,10 +74,17 @@ flowchart TD
     I --> F["Evidence-backed synthesis<br/>Keep inspection records linked to discovery"]
 ```
 
+For a broad “research X” request, start with 2–4 complementary providers in parallel. For deep research, consider all four and then inspect the originals needed to resolve the question. One provider is appropriate for a narrow lookup or an explicit restriction.
+
 For model-release overviews: **Brave → official sources**, **Grok → practitioner
 reports**, **AGY → YouTube leads**. Use **Perplexity** for complementary reporting
 or gaps; honor provider overrides. With **no classifiers**, skip reduction and
 produce a compact search-only briefing from saved search results.
+
+**X investigations:** For a requested deep dive into X, `research_investigate_x`
+lets Grok choose bounded follow-ups and return source-linked findings. This is not
+an implicit upgrade of a single `research_search` call. Report actual actions and
+limitations; keep the synthesis separate from discovery qualification.
 
 **Videos to explore:** up to three numbered titles and links, with snippet-based
 relevance, labelled **not watched or transcript-checked**. Say **“go deeper into
@@ -187,10 +194,9 @@ text(result); // compact queue + signals; full evidence stays in artifacts
 ```
 
 Use actual dates and honor provider restrictions; do not automatically call every
-provider. Each search selects ONE provider and invokes ONE adapter, without retries.
+provider. The packaged Grok scout requests `grok-4.7` at medium reasoning effort; AGY requests `gemini-4-neon-medium`. Higher effort does not grant extra native searches or thread reads. Each search selects ONE provider and invokes ONE adapter, without retries.
 For model-release overviews the default is Brave official sources + Grok practitioner
-experience + AGY YouTube leads. Other topics can use a smaller mix; explicit provider
-restrictions take precedence. Perplexity covers targeted reporting gaps. Ordinary
+experience + AGY YouTube leads. For other topics, choose lanes by the question: Perplexity can cover independent reporting from the start, and AGY can find technical documentation as well as videos. Explicit provider restrictions take precedence. Ordinary
 runs permit at most four discovery calls total. Deeper inspection uses browser tools
 or YouTube Chorus only when requested/approved, normally up to six originals in the
 initial deeper pass. These are method defaults, not hard billing enforcement.

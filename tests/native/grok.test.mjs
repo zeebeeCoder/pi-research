@@ -21,13 +21,13 @@ function temporary() {
 }
 
 test('scout defaults and quoted queries', () => {
-  assert.deepEqual(options(), { query: 'query', mode: 'semantic', limit: 5, timeout: 45, model: 'grok-4.7', json: false });
+  assert.deepEqual(options(), { query: 'query', mode: 'semantic', limit: 5, timeout: 45, model: 'grok-4.7', effort: 'medium', json: false });
   assert.equal(parseArgs(['search', 'from:xai "Grok Build"', '--mode', 'keyword', '-n', '3', '-j']).query, 'from:xai "Grok Build"');
   assert.equal(parseArgs(['--', '--literal']).query, '--literal');
   assert.deepEqual(parseArgs(['--help']), { help: true });
 });
 
-for (const argv of [[], ['q', '-n', '0'], ['q', '-n', '11'], ['q', '-n', '2.5'], ['q', '--timeout', '121'], ['q', '--timeout', 'NaN'], ['q', '--mode', 'research'], ['q', '--since', '2026-02-30'], ['q', '--until', 'today'], ['q', '--since', '2026-10-10', '--until', '2026-10-10'], ['q', '--model', '--always-approve'], ['q', '--unknown'], ['q', '--limit'], ['x'.repeat(2001)]]) {
+for (const argv of [[], ['q', '-n', '0'], ['q', '-n', '11'], ['q', '-n', '2.5'], ['q', '--timeout', '121'], ['q', '--timeout', 'NaN'], ['q', '--effort', 'invalid'], ['q', '--mode', 'research'], ['q', '--since', '2026-02-30'], ['q', '--until', 'today'], ['q', '--since', '2026-10-10', '--until', '2026-10-10'], ['q', '--model', '--always-approve'], ['q', '--unknown'], ['q', '--limit'], ['x'.repeat(2001)]]) {
   test(`reject invalid arguments ${JSON.stringify(argv).slice(0, 80)}`, () => assert.throws(() => parseArgs(argv), error => error.exitCode === 64));
 }
 
@@ -36,9 +36,9 @@ test('native requests use one exact query and explicit dates', () => {
   assert.deepEqual(searchSpec(options('--mode', 'keyword', '-n', '2', '--since', '2026-10-01')), { name: 'x_keyword_search', args: { query: 'query since:2026-10-01', limit: 2, mode: 'Latest' } });
 });
 
-test('command requests low effort, disabled local tools, deny-all and no bypass', () => {
+test('command requests medium effort, disabled local tools, deny-all and no bypass', () => {
   const args = buildCommand(options(), '/tmp/isolated');
-  assert.equal(args[args.indexOf('--reasoning-effort') + 1], 'low');
+  assert.equal(args[args.indexOf('--reasoning-effort') + 1], 'medium');
   assert.equal(args[args.indexOf('--deny') + 1], '*');
   assert.equal(args[args.indexOf('--permission-mode') + 1], 'plan');
   assert.ok(args.includes('--no-subagents'));

@@ -21,7 +21,7 @@ function temporary() {
 }
 
 test('defaults, shorthand, data after -- and offline help', () => {
-  assert.deepEqual(options(), { query: 'query', limit: 5, effort: 'low', timeout: 45, youtube: false, resolve: true, json: false });
+  assert.deepEqual(options(), { query: 'query', limit: 5, family: 'neon', effort: 'medium', timeout: 45, youtube: false, resolve: true, json: false });
   assert.equal(parseArgs(['search', 'quoted "data"', '-j']).json, true);
   assert.equal(parseArgs(['--', '--literal']).query, '--literal');
   assert.deepEqual(parseArgs(['--help']), { help: true });
@@ -29,8 +29,8 @@ test('defaults, shorthand, data after -- and offline help', () => {
 });
 
 for (const effort of ['low', 'medium', 'high']) {
-  test(`Flash-only ${effort} selects matching variant and effort`, () => {
-    const opt = options('--effort', effort), args = buildCommand(opt);
+  test(`Flash ${effort} selects matching variant and effort`, () => {
+    const opt = options('--family', 'flash', '--effort', effort), args = buildCommand(opt);
     assert.equal(modelFor(opt), `gemini-3.8-flash-${effort}`);
     assert.equal(args[args.indexOf('--model') + 1], modelFor(opt));
     assert.equal(args[args.indexOf('--effort') + 1], effort);
@@ -42,7 +42,7 @@ for (const effort of ['low', 'medium', 'high']) {
   });
 }
 
-for (const argv of [[], ['q', '-n', '0'], ['q', '-n', '11'], ['q', '-n', '1.2'], ['q', '--timeout', '121'], ['q', '--timeout', 'NaN'], ['q', '--effort', 'max'], ['q', '--model', 'claude'], ['q', '--effort'], ['q', '--unknown'], ['x'.repeat(2001)]]) {
+for (const argv of [[], ['q', '-n', '0'], ['q', '-n', '11'], ['q', '-n', '1.2'], ['q', '--timeout', '121'], ['q', '--timeout', 'NaN'], ['q', '--effort', 'max'], ['q', '--family', 'other'], ['q', '--model', 'claude'], ['q', '--effort'], ['q', '--unknown'], ['x'.repeat(2001)]]) {
   test(`reject invalid arguments ${JSON.stringify(argv).slice(0, 70)}`, () => assert.throws(() => parseArgs(argv), error => error.exitCode === 64));
 }
 
@@ -112,18 +112,18 @@ for (const bad of [source({ url: 'file:///tmp/private' }), source({ title: '' })
 
 test('final success alone does not prove a search occurred', () => {
   const audit = new StreamAudit(options());
-  audit.accept({ event: 'init', init: { model: 'gemini-3.8-flash-low' } });
+  audit.accept({ event: 'init', init: { model: 'gemini-4-neon-medium' } });
   audit.accept({ event: 'result', result: { status: 'SUCCESS', response: JSON.stringify(payload([])) } });
   assert.throws(() => audit.finish(), /completed native search/);
 });
 
 for (const effort of ['low', 'medium', 'high']) {
-  test(`spawn integration: ${effort} Flash, artifacts and safe query arguments`, async () => {
+  test(`spawn integration: ${effort} Neon, artifacts and safe query arguments`, async () => {
     const t = temporary();
     try {
       const query = 'literal $(touch /tmp/SHOULD_NOT_EXIST_AGY_SEARCH) "quoted"; text';
       const result = await runScout(parseArgs([query, '--effort', effort]), { env: t.env('success') });
-      assert.equal(result.sources.length, 1); assert.equal(result.meta.model, `gemini-3.8-flash-${effort}`);
+      assert.equal(result.sources.length, 1); assert.equal(result.meta.model, `gemini-4-neon-${effort}`);
       assert.equal(result.meta.tool_calls.length, 1); assert.equal(result.meta.reported_cost_usd, null);
       assert.equal(result.meta.query, query); assert.ok(!existsSync('/tmp/SHOULD_NOT_EXIST_AGY_SEARCH'));
       assert.ok(existsSync(join(result.meta.trace_dir, 'trace.jsonl')));
@@ -169,7 +169,7 @@ test('missing binary and offline help / JSON usage errors', async () => {
   finally { t.cleanup(); }
   const env = { ...process.env, AGY_SEARCH_BIN: '/missing/agy' };
   const help = spawnSync(process.execPath, [script, '--help'], { env, encoding: 'utf8' });
-  assert.equal(help.status, 0); assert.match(help.stdout, /Flash-only/);
+  assert.equal(help.status, 0); assert.match(help.stdout, /Gemini source scout/);
   const bad = spawnSync(process.execPath, [script, 'query', '--effort', 'max', '--json'], { env, encoding: 'utf8' });
   assert.equal(bad.status, 64); assert.equal(bad.stdout, ''); assert.equal(JSON.parse(bad.stderr).exit_code, 64);
 });
